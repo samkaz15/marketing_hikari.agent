@@ -1,6 +1,6 @@
 """Deterministic amounts, ratios, goal evaluation and revision-aware summaries."""
 from dataclasses import dataclass
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import Decimal, ROUND_HALF_UP, localcontext
 from typing import Optional
 
 from .contracts import decimal, digest, iso_date, require
@@ -14,8 +14,11 @@ class Value:
     def display(self, percent=False):
         if self.amount is None:
             return "N/A"
-        value = self.amount * (100 if percent else 1)
-        return f"{value.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP):,}" + ("%" if percent else "")
+        with localcontext() as ctx:
+            ctx.prec = max(ctx.prec, self.amount.adjusted() + 6)
+            value = self.amount * (100 if percent else 1)
+            rounded = value.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+        return f"{rounded:,}" + ("%" if percent else "")
 
 
 def divide(numerator, denominator, multiplier=1):
@@ -119,10 +122,14 @@ BANDS = (("1.10", "好調"), ("1", "達成"), ("0.90", "正常監視"),
 
 
 def assess(actual, target=None, direction="HIGHER", *, lower=None, upper=None):
+    return _assess(None if actual is None else decimal(actual), target, direction, lower, upper)
+
+
+def _assess(x, target, direction, lower, upper):
+    """A quotient can have more decimal places than an external input permits."""
     require(direction in {"HIGHER", "LOWER", "RANGE"}, "invalid_direction")
-    if actual is None:
+    if x is None:
         return dict(rating="N/A", achievement=None, gap=None, reason="NO_ACTUAL")
-    x = decimal(actual)
     if direction == "RANGE":
         lo, hi = decimal(lower), decimal(upper)
         require(lo <= hi, "invalid_range")
@@ -141,13 +148,20 @@ def assess(actual, target=None, direction="HIGHER", *, lower=None, upper=None):
 
 
 AXES = ("client_id", "project_id", "metric_id", "metric_version", "axis_id", "unit",
-        "currency", "tax_basis", "maturity", "reporting_timezone")
+        "currency", "tax_basis", "maturity", "reporting_timezone", "source_set", "channel_id")
 
 
 def aggregate(rows, month, definition, target=None, *, expected_dates=None):
     """Rows must be the active revisions of one comparable series, already scoped."""
     require(iso_date(month).day == 1, "not_month_start")
     require(rows, "no_rows")
+    if target is not None:
+        target = decimal(target)
+    if expected_dates is not None:
+        expected_dates = sorted(expected_dates)
+        require(expected_dates and len(expected_dates) == len(set(expected_dates))
+                and all(iso_date(day).replace(day=1).isoformat() == month for day in expected_dates),
+                "invalid_calendar")
     mode = definition["aggregation"]
     require(mode in {"RATIO", "SUM", "LAST"}, "requires_distinct_event_source")
     require((rows[0]["metric_id"], rows[0]["metric_version"]) ==
@@ -166,6 +180,7 @@ def aggregate(rows, month, definition, target=None, *, expected_dates=None):
         unique[key] = row
         dates.add(row["event_date"])
     ordered = [unique[key] for key in sorted(unique)]
+    require(len({r["event_set"] for r in ordered}) == len(ordered), "overlapping_event_set")
     missing = any(r["data_status"] in {"MISSING", "INVALID"} for r in ordered)
     if expected_dates is not None:
         missing |= dates != set(expected_dates)
@@ -185,8 +200,8 @@ def aggregate(rows, month, definition, target=None, *, expected_dates=None):
         result = Value(sum(decimal(r["actual_value"]) for r in ordered))
     minimum = definition.get("min_sample", 0)
     too_small = (d if d is not None else len(ordered)) < minimum
-    rating = assess(None if too_small else result.amount, target, definition["direction"],
-                    lower=definition.get("lower"), upper=definition.get("upper"))
+    rating = _assess(None if too_small else result.amount, target, definition["direction"],
+                     definition.get("lower"), definition.get("upper"))
     reason = result.reason or ("SMALL_SAMPLE" if too_small else rating["reason"])
     states = {r["data_status"] for r in ordered}
     status = ("MISSING" if result.amount is None else "ESTIMATED" if "ESTIMATED" in states

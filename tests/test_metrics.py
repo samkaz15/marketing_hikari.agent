@@ -86,6 +86,23 @@ class Finance(unittest.TestCase):
             with self.subTest(key=key), self.assertRaises(Rejected):
                 aggregate([a, {**b, key: val}], PERIOD, definition())
 
+    def test_recurring_quotient_is_rated_before_display_rounding(self):
+        result = aggregate([daily(1, 1, 3)], PERIOD, definition(), "0.333333333334")
+        self.assertEqual(result["actual_value"], Decimal(1) / 3)
+        self.assertEqual(result["rating"], "正常監視")
+        self.assertEqual(divide(1, 3).display(percent=True), "33.33%")
+        self.assertEqual(divide("1e18", "1e-12").display(), "1,000,000,000,000,000,000,000,000,000,000.00")
+
+    def test_disjoint_events_and_expected_calendar(self):
+        a, b = daily(1, 1, 10), daily(2, 9, 990)
+        for diff in (dict(event_set=a["event_set"]), dict(channel_id="other"),
+                     dict(source_set="different")):
+            with self.assertRaises(Rejected):
+                aggregate([a, dict(b, **diff)], PERIOD, definition())
+        for dates in ([], ["2026-10-01"], [PERIOD, PERIOD]):
+            with self.assertRaisesRegex(Rejected, "invalid_calendar"):
+                aggregate([a], PERIOD, definition(), expected_dates=dates)
+
     def test_sum_and_end_balance(self):
         rows = [dict(daily(i, 0, 1), actual_value=i) for i in (2, 1)]
         for mode, value in [("SUM", 3), ("LAST", 2)]:

@@ -1,9 +1,12 @@
 """Local SQLite record log. Only the trusted test host creates grants or master references."""
 import sqlite3
 from contextlib import contextmanager
+from datetime import timedelta
+from decimal import Decimal
 
-from .contracts import HQ, Rejected, Scope, decode, digest, encode, identifier, require, timestamp
-from .metrics import aggregate, client, company, divide
+from .contracts import (HQ, Rejected, Scope, decode, digest, encode, identifier,
+                        iso_date, require, timestamp)
+from .metrics import AXES, aggregate, client, company, divide
 from .schema import HQ_ONLY, SHARED_TYPES, TABS, fields, validate
 
 DDL = """
@@ -310,6 +313,34 @@ class EMS:
                 audit(self.db, "REJECTED", now, fingerprint)
             raise
 
+    def _latest_month(self, grant, series):
+        return self.db.execute("""SELECT * FROM monthly WHERE client=? AND project=?
+            AND series=? ORDER BY version DESC LIMIT 1""", (*grant.scope.pair, series)).fetchone()
+
+    def _comparisons(self, grant, series, row, result):
+        start = iso_date(series[0])
+        require(start.year > 1, "unsupported_year")
+        prior_month = (start - timedelta(days=1)).replace(day=1)
+        prior_year = start.replace(year=start.year - 1)
+        axes = {key: row.get(key) for key in AXES}
+        result.update(axes)
+        refs = []
+        for day, field, gap in ((prior_month, "previous_month", "mom"),
+                                (prior_year, "previous_year", "yoy")):
+            prior_series = (day.isoformat(), *series[1:])
+            key = digest([prior_series, grant.purpose, grant.source_ids])
+            record = self._latest_month(grant, key)
+            prior = decode(record["payload"]) if record else None
+            comparable = prior and all(prior.get(k) == v for k, v in axes.items())
+            before = prior["actual_value"] if comparable else None
+            result[field] = Decimal(before) if before is not None else None
+            actual = result["actual_value"]
+            result[gap] = actual - result[field] if actual is not None and before is not None else None
+            refs.append(record["input_hash"] if comparable else None)
+        result["daily_manifest"] = result["input_hash"]
+        result["comparison_ref"] = digest(refs) if any(refs) else None
+        result["input_hash"] = digest([result["daily_manifest"], refs])
+
     def close_month(self, grant, now, month, metric_id, version, axis, *, target=None,
                     expected_dates=None):
         """Materialize one 07 series atomically from 08, preserving all previous versions."""
@@ -324,9 +355,9 @@ class EMS:
             require(rows, "no_rows")
             definition = self._definition(rows[0])
             result = aggregate(rows, month, definition, target, expected_dates=expected_dates)
+            self._comparisons(grant, series, rows[0], result)
             key = digest([series, grant.purpose, grant.source_ids])
-            previous = self.db.execute("""SELECT * FROM monthly WHERE client=? AND project=?
-                 AND series=? ORDER BY version DESC LIMIT 1""", (*grant.scope.pair, key)).fetchone()
+            previous = self._latest_month(grant, key)
             if previous and previous["input_hash"] == result["input_hash"]:
                 return self._project_columns(decode(previous["payload"]), grant)
             revision = previous["version"] + 1 if previous else 1

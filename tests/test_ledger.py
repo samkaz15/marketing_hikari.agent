@@ -157,6 +157,44 @@ class Ledger(unittest.TestCase):
                      approval_id="app2", audit_id="test2"), self.admin)
         self.assertEqual(len(self.ems.records("06", self.admin, NOW)), 1)
 
+    def test_comparable_month_and_revised_history(self):
+        self.put(daily(1, 1, 10))
+        original = self.close()
+        self.assertIsNone(original["mom"])
+        self.assertIsNone(original["yoy"])
+        october = "2026-10-01"
+        def reclose():
+            return self.ems.close_month(self.access, NOW, october, "CVR", 1, "organic")
+        self.put(dict(daily(2, 1, 20), event_date=october))
+        reclose()
+        updated = self.close()
+        self.assertEqual((updated["previous_month"], updated["mom"]), ("0.05", "0.05"))
+        self.assertEqual(updated["revision"], 2)
+        self.assertEqual(updated["daily_manifest"], original["daily_manifest"])
+        self.assertEqual(self.close(), updated)
+        self.put(dict(daily(3, 2, 20), event_date="2026-10-02"))
+        reclose()
+        self.assertEqual(self.close()["mom"], "0.025")
+
+    def test_previous_year_requires_matching_measurement_basis(self):
+        prior = "2026-01-01"
+        current = "2027-01-01"
+        today = "2027-02-01T00:00:00+09:00"
+        access = replace(self.access, expires="2027-03-01T00:00:00+09:00")
+        self.ems.authorize(access)
+        for axis, old_channel in (("organic", None), ("mixed", "other")):
+            for period, num, channel in ((prior, 3, old_channel), (current, 2, None)):
+                key = axis + period
+                row = dict(daily(1, num, 20), event_date=period, channel_id=channel,
+                           observed_at=today, updated_at=today, ingested_at=today,
+                           axis_id=axis, source_record_id=key, event_set=key,
+                           approval_id="review-" + key, audit_id="audit-" + key)
+                self.ems.review("08", row, access, today, actor="MANAGER", auditor="audit")
+                self.ems.ingest("08", row, access, today)
+                result = self.ems.close_month(access, today, period, "CVR", 1, axis)
+            expected = ("0.15", "-0.05") if axis == "organic" else (None, None)
+            self.assertEqual((result["previous_year"], result["yoy"]), expected)
+
     def test_missing_is_never_zero(self):
         missing = dict(daily(1, None, None), data_status="MISSING",
                        approval_id=None, approver=None, audit_id=None)
