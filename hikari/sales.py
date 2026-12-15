@@ -347,3 +347,24 @@ def reply_draft(inbound, *, approved_faq=None, options=()):
                 "unverified_faq")
         body=approved_faq["answer"]
     return dict(reply_to=inbound["message"],thread=inbound["thread"],body=body,status="DRAFT")
+
+
+def research_queue(candidates, strategy):
+    """Sort observed demand within the operator's preferred areas. No mailing grants."""
+    require(all(type(strategy[k]) is str and strategy[k].strip() for k in ("focus","demand")),
+            "targeting")
+    sectors = strategy["industries"]
+    require(isinstance(sectors,list) and sectors, "targeting")
+    result, seen = [], set()
+    for item in candidates:
+        key = identifier(item["id"])
+        require(key not in seen,"duplicate_candidate")
+        seen.add(key)
+        evidence = item.get("evidence")
+        supported = (item.get("demand")==strategy["demand"] and type(evidence) is str
+                     and bool(evidence.strip()) and item.get("verified") is True)
+        rank = (not supported, item.get("area")!=strategy["focus"],
+                item.get("industry") not in sectors)
+        result.append((rank,key))
+    return [dict(id=key,stage="VERIFY" if rank[0] else "RESEARCH",
+                 focus=not rank[1],industry_match=not rank[2]) for rank,key in sorted(result)]
