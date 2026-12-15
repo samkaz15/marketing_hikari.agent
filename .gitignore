@@ -22,6 +22,8 @@ secrets/
 data/
 logs/
 output/
+outputs/
+*.inspect.ndjson
 tmp/
 
 # Local planning documents and source materials

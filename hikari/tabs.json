@@ -1,0 +1,1230 @@
+{
+  "00": {
+    "name": "Executive Dashboard",
+    "keys": {
+      "reporting_month": "D",
+      "view_scope": "I",
+      "release_version": "V"
+    },
+    "inputs": {
+      "industry_id": "I?",
+      "business_model_id": "I?",
+      "filter_ref": "F",
+      "cutoff": "Z",
+      "freshness_ref": "F",
+      "report_state": "K"
+    },
+    "derived": {
+      "revenue": "M?",
+      "receipts": "M?",
+      "operating_profit": "M?",
+      "cash_flow": "M?",
+      "uncollected": "M?",
+      "active_projects": "C",
+      "attention_projects": "C",
+      "weak_count": "C",
+      "contribution_ref": "F",
+      "profit_per_hour_ref": "F",
+      "kgi_ref": "F",
+      "heatmap_ref": "F",
+      "bottleneck_ref": "F",
+      "pipeline_ref": "F",
+      "utilization": "R?",
+      "capacity": "H?",
+      "risk_ref": "F",
+      "progress_ref": "F",
+      "anomaly_ref": "F"
+    },
+    "readers": [
+      "経",
+      "監"
+    ],
+    "owner": "HQ-05・01"
+  },
+  "01": {
+    "name": "Client Master",
+    "keys": {
+      "client_id": "I"
+    },
+    "inputs": {
+      "legal_name": "T",
+      "industry_l1": "I",
+      "industry_l2": "I",
+      "industry_id": "I",
+      "business_model_id": "I",
+      "main_business": "T",
+      "target": "T",
+      "location": "T",
+      "contact_person_ref": "F?",
+      "contact_ref": "F?",
+      "confidentiality": "K",
+      "permission_ref": "F",
+      "state": "K"
+    },
+    "derived": {
+      "duplicate_candidate": "B",
+      "rights_state": "K"
+    },
+    "readers": [
+      "経",
+      "監"
+    ],
+    "owner": "HQ-07"
+  },
+  "02": {
+    "name": "Project Master",
+    "keys": {
+      "project_id": "I"
+    },
+    "inputs": {
+      "client_id": "I",
+      "contract_id": "I",
+      "project_name": "T",
+      "scope": "F",
+      "objective": "T",
+      "start_date": "D",
+      "end_date": "D?",
+      "renewal_date": "D?",
+      "budget_id": "I",
+      "budget": "M?",
+      "manager": "I",
+      "project_approver": "I",
+      "kgi_id": "I",
+      "state": "K",
+      "handoff_ref": "F"
+    },
+    "derived": {
+      "ready": "B",
+      "renewal_alert": "B"
+    },
+    "readers": [
+      "経",
+      "案",
+      "監"
+    ],
+    "owner": "HQ-07"
+  },
+  "03": {
+    "name": "Financial Management",
+    "keys": {
+      "reporting_month": "D",
+      "project_id": "I",
+      "cost_item_id": "I",
+      "ledger_scope": "K"
+    },
+    "inputs": {
+      "booked": "M?",
+      "revenue": "M?",
+      "invoiced": "M?",
+      "receipts": "M?",
+      "cogs": "M?",
+      "variable_cost": "M?",
+      "direct_cost": "M?",
+      "expenses": "M?",
+      "outsourcing": "M?",
+      "allocated_fixed": "M?",
+      "sga": "M?",
+      "payments": "M?",
+      "opening_ar": "M?",
+      "adjustment": "M?",
+      "actual_hours": "H?",
+      "allocation_ref": "F"
+    },
+    "derived": {
+      "gross_profit": "M?",
+      "operating_profit": "M?",
+      "cash_flow": "M?",
+      "uncollected": "M?",
+      "contribution": "M?",
+      "profit_per_hour": "M?",
+      "imputed_labor": "M?"
+    },
+    "readers": [
+      "財",
+      "経",
+      "監"
+    ],
+    "owner": "HQ-02"
+  },
+  "04": {
+    "name": "Client Financial",
+    "keys": {
+      "project_id": "I",
+      "reporting_month": "D",
+      "basis_id": "I"
+    },
+    "inputs": {
+      "sales": "M?",
+      "cogs": "M?",
+      "variable_cost": "M?",
+      "ad_spend": "M?",
+      "production": "M?",
+      "cash_in": "M?",
+      "cash_out": "M?",
+      "baseline_cf": "M?",
+      "baseline_method": "K?",
+      "accounting_scope": "F",
+      "settlement_state": "K",
+      "proxy_metric_id": "I?"
+    },
+    "derived": {
+      "gross_profit": "M?",
+      "contribution_margin": "M?",
+      "actual_cf": "M?",
+      "incremental_cf": "M?",
+      "effect_class": "K"
+    },
+    "readers": [
+      "財",
+      "案",
+      "監"
+    ],
+    "owner": "PJ-02"
+  },
+  "05": {
+    "name": "Middle Management Plan",
+    "keys": {
+      "plan_id": "I",
+      "plan_version": "V",
+      "node_id": "I",
+      "scenario": "K",
+      "metric_id": "I",
+      "metric_version": "V"
+    },
+    "inputs": {
+      "project_id": "I",
+      "year": "C",
+      "quarter": "C?",
+      "month": "C?",
+      "level": "K",
+      "parent_node": "I?",
+      "strategy": "T",
+      "kgi_id": "I",
+      "target_id": "I",
+      "target_value": "N",
+      "investment": "M?",
+      "budget": "M?",
+      "headcount": "N?",
+      "assumption_ref": "F",
+      "risk_ref": "F",
+      "action_ids": "L",
+      "revision_ref": "F",
+      "approval_state": "K"
+    },
+    "derived": {
+      "actual_value": "N?",
+      "gap": "N?",
+      "payback_months": "N?",
+      "sensitivity_ref": "F?"
+    },
+    "readers": [
+      "案",
+      "財",
+      "監"
+    ],
+    "owner": "PJ-05"
+  },
+  "06": {
+    "name": "KGI & KPI Master",
+    "keys": {
+      "metric_id": "I",
+      "metric_version": "V"
+    },
+    "inputs": {
+      "name": "T",
+      "definition": "T",
+      "formula": "T",
+      "numerator_def": "T?",
+      "denominator_def": "T?",
+      "unit": "K",
+      "grain": "K",
+      "aggregation": "K",
+      "direction": "K",
+      "lower": "N?",
+      "upper": "N?",
+      "source_ref": "F",
+      "period_rule": "K",
+      "threshold_ref": "F",
+      "missing_rule": "K",
+      "industry_ids": "L",
+      "agent_id": "I",
+      "target_basis": "F",
+      "exclusions": "F",
+      "window_ref": "F",
+      "delay_hours": "H",
+      "min_sample": "C",
+      "valid_from": "D",
+      "valid_to": "D?"
+    },
+    "derived": {
+      "compatibility_key": "I",
+      "definition_state": "K"
+    },
+    "readers": [
+      "経",
+      "案",
+      "監"
+    ],
+    "owner": "HQ-03"
+  },
+  "07": {
+    "name": "KPI Monthly",
+    "keys": {
+      "project_id": "I",
+      "reporting_month": "D",
+      "metric_id": "I",
+      "metric_version": "V",
+      "axis_id": "I"
+    },
+    "inputs": {
+      "target_value": "N?",
+      "target_ref": "F?",
+      "daily_manifest": "F",
+      "comparison_ref": "F?",
+      "action_ids": "L",
+      "evidence": "F"
+    },
+    "derived": {
+      "actual_value": "N?",
+      "previous_month": "N?",
+      "previous_year": "N?",
+      "gap": "N?",
+      "mom": "N?",
+      "yoy": "N?",
+      "achievement": "R?",
+      "numerator": "N?",
+      "denominator": "N?",
+      "all_value": "N?",
+      "normal_value": "N?",
+      "normal_num": "N?",
+      "normal_den": "N?",
+      "rating": "K"
+    },
+    "readers": [
+      "案",
+      "経",
+      "監"
+    ],
+    "owner": "PJ-04・HQ-05"
+  },
+  "08": {
+    "name": "KPI Daily",
+    "keys": {
+      "project_id": "I",
+      "event_date": "D",
+      "metric_id": "I",
+      "metric_version": "V",
+      "subject_id": "I",
+      "axis_id": "I"
+    },
+    "inputs": {
+      "target_value": "N?",
+      "source_set": "F",
+      "event_set": "F",
+      "channel_id": "I?",
+      "maturity": "K"
+    },
+    "derived": {
+      "actual_value": "N?",
+      "numerator": "N?",
+      "denominator": "N?",
+      "aggregation_state": "K",
+      "duplicate_flag": "B",
+      "missing_flag": "B"
+    },
+    "readers": [
+      "案",
+      "監"
+    ],
+    "owner": "PJ-04"
+  },
+  "09": {
+    "name": "SNS Management",
+    "keys": {
+      "project_id": "I",
+      "channel_id": "I",
+      "post_id": "I",
+      "observed_at": "Z",
+      "traffic_type": "K"
+    },
+    "inputs": {
+      "account_ref": "F",
+      "post_format": "K",
+      "theme": "T",
+      "appeal": "T",
+      "published_at": "Z",
+      "views": "C?",
+      "reach": "C?",
+      "retained": "C?",
+      "eligible_views": "C?",
+      "reactions": "C?",
+      "saves": "C?",
+      "clicks": "C?",
+      "visits": "C?",
+      "cv": "C?",
+      "sales": "M?",
+      "creative_id": "I",
+      "measurement_ref": "F"
+    },
+    "derived": {
+      "retention": "R?",
+      "elapsed_hours": "H",
+      "maturity": "K",
+      "special_flag": "B"
+    },
+    "readers": [
+      "案",
+      "監"
+    ],
+    "owner": "PJ-06"
+  },
+  "10": {
+    "name": "Web Management",
+    "keys": {
+      "project_id": "I",
+      "site_id": "I",
+      "page_id": "I",
+      "period_start": "D",
+      "period_end": "D",
+      "referrer_id": "I",
+      "brand_class": "K",
+      "published_version": "V"
+    },
+    "inputs": {
+      "traffic": "C?",
+      "sessions": "C?",
+      "referrer": "T?",
+      "search_impressions": "C?",
+      "search_clicks": "C?",
+      "cv": "C?",
+      "speed_ms": "N?",
+      "errors": "C?",
+      "seo_issue": "T?",
+      "design_id": "I?",
+      "design_version": "V?",
+      "release_ref": "F"
+    },
+    "derived": {
+      "cvr": "R?",
+      "search_ctr": "R?",
+      "issue_state": "K"
+    },
+    "readers": [
+      "案",
+      "制",
+      "監"
+    ],
+    "owner": "PJ-07"
+  },
+  "11": {
+    "name": "Advertising Management",
+    "keys": {
+      "project_id": "I",
+      "channel_id": "I",
+      "account_id": "I",
+      "campaign_id": "I",
+      "ad_group_id": "I",
+      "ad_id": "I",
+      "creative_id": "I",
+      "event_date": "D",
+      "window_id": "I"
+    },
+    "inputs": {
+      "budget_ref": "F",
+      "budget": "M?",
+      "spend": "M?",
+      "impressions": "C?",
+      "clicks": "C?",
+      "platform_cv": "N?",
+      "measured_cv": "C?",
+      "sales": "M?",
+      "lp_id": "I?",
+      "attribution_window": "T",
+      "settings_ref": "F"
+    },
+    "derived": {
+      "ctr": "R?",
+      "cpc": "M?",
+      "cpm": "M?",
+      "cpa": "M?",
+      "roas": "R?",
+      "remaining": "M?",
+      "forecast": "M?"
+    },
+    "readers": [
+      "案",
+      "財",
+      "監"
+    ],
+    "owner": "PJ-08"
+  },
+  "12": {
+    "name": "LP Management",
+    "keys": {
+      "project_id": "I",
+      "lp_id": "I",
+      "lp_version": "V",
+      "traffic_source_id": "I",
+      "period_start": "D",
+      "period_end": "D",
+      "variant_id": "I"
+    },
+    "inputs": {
+      "purpose": "K",
+      "appeal": "T",
+      "fv_ref": "F",
+      "cta": "T",
+      "copy_ref": "F",
+      "creative_id": "I",
+      "ad_id": "I?",
+      "sessions": "C?",
+      "cv": "C?",
+      "cost": "M?",
+      "sales": "M?",
+      "gross_profit": "M?",
+      "experiment_id": "I?",
+      "asset_refs": "L",
+      "rights_ref": "F"
+    },
+    "derived": {
+      "cvr": "R?",
+      "cpa": "M?",
+      "test_state": "K"
+    },
+    "readers": [
+      "案",
+      "制",
+      "監"
+    ],
+    "owner": "PJ-09"
+  },
+  "13": {
+    "name": "CRM Management",
+    "keys": {
+      "project_id": "I",
+      "subject_id": "I",
+      "event_id": "I"
+    },
+    "inputs": {
+      "customer_id": "I?",
+      "lead_id": "I?",
+      "consent_ref": "F?",
+      "stage": "K",
+      "event_type": "K",
+      "occurred_at": "Z",
+      "opportunity_id": "I?",
+      "order_id": "I?",
+      "invoice_ref": "F?",
+      "payment_ref": "F?",
+      "contact_channel": "K?",
+      "response_state": "K?",
+      "next_action": "T?",
+      "due_at": "Z?"
+    },
+    "derived": {
+      "unanswered_hours": "H?",
+      "contact_allowed": "B",
+      "retention_state": "K?"
+    },
+    "readers": [
+      "案",
+      "監"
+    ],
+    "owner": "PJ-10"
+  },
+  "14": {
+    "name": "Research Management",
+    "keys": {
+      "project_id": "I",
+      "reporting_month": "D",
+      "research_id": "I"
+    },
+    "inputs": {
+      "research_type": "K",
+      "researched_on": "D",
+      "market": "T?",
+      "competitor": "T?",
+      "customer_segment": "T?",
+      "price_ref": "F?",
+      "seasonality": "T?",
+      "regulation_ref": "F?",
+      "sources": "L",
+      "retrieved_on": "D?",
+      "period_start": "D",
+      "period_end": "D",
+      "source_class": "K?",
+      "facts_ref": "F?",
+      "hypotheses_ref": "F?",
+      "implication": "T?",
+      "confidence": "K",
+      "recommended_action": "T?",
+      "exception_reason": "T?"
+    },
+    "derived": {
+      "coverage_state": "K",
+      "freshness_days": "J?"
+    },
+    "readers": [
+      "案",
+      "監"
+    ],
+    "owner": "PJ-03"
+  },
+  "15": {
+    "name": "Anomaly Management",
+    "keys": {
+      "project_id": "I",
+      "metric_id": "I",
+      "metric_version": "V",
+      "subject_id": "I",
+      "event_date": "D",
+      "rule_version": "V"
+    },
+    "inputs": {
+      "actual_value": "N",
+      "baseline": "N?",
+      "group_ref": "F",
+      "method": "K",
+      "sample_size": "C",
+      "threshold_ref": "F",
+      "anomaly_type": "K",
+      "cause": "T?",
+      "review_state": "K",
+      "reproducibility": "K",
+      "response": "T?",
+      "creative_id": "I?",
+      "exclusion_ref": "F?"
+    },
+    "derived": {
+      "deviation": "N?",
+      "iqr": "N?",
+      "mad": "N?",
+      "modified_z": "N?",
+      "sales_impact": "M?",
+      "cf_impact": "M?"
+    },
+    "readers": [
+      "案",
+      "経",
+      "監"
+    ],
+    "owner": "PJ-11"
+  },
+  "16": {
+    "name": "WBS Management",
+    "keys": {
+      "wbs_id": "I"
+    },
+    "inputs": {
+      "project_id": "I",
+      "task_id": "I",
+      "parent_id": "I?",
+      "phase": "K",
+      "major": "T",
+      "middle": "T",
+      "minor": "T",
+      "page_id": "I?",
+      "section_id": "I?",
+      "asset_ids": "L",
+      "procurement_method": "K?",
+      "request_to": "F?",
+      "asset_due": "D?",
+      "dependencies": "L",
+      "deliverable": "F?",
+      "planned_start": "D",
+      "planned_end": "D",
+      "actual_start": "D?",
+      "actual_end": "D?",
+      "assignee": "I",
+      "reviewer": "I",
+      "planned_hours": "H",
+      "actual_hours": "H?",
+      "remaining_hours": "H?",
+      "progress": "R?",
+      "priority": "K",
+      "state": "K",
+      "delay_reason": "T?",
+      "risk": "T?",
+      "done_criteria": "T",
+      "acceptance": "K?",
+      "evidence": "F?",
+      "change_reason": "T?"
+    },
+    "derived": {
+      "business_days_left": "J?",
+      "forecast_end": "D?",
+      "critical": "B",
+      "blocked_by": "L",
+      "slack_days": "J?"
+    },
+    "readers": [
+      "案",
+      "経",
+      "制",
+      "監"
+    ],
+    "owner": "PJ-12・HQ-07"
+  },
+  "17": {
+    "name": "Resource Management",
+    "keys": {
+      "assignee": "I",
+      "grain": "K",
+      "period_start": "D",
+      "period_end": "D",
+      "project_id": "I",
+      "load_class": "K"
+    },
+    "inputs": {
+      "capacity_ref": "F",
+      "calendar_ref": "F",
+      "total_hours": "H",
+      "sales_hours": "H",
+      "admin_hours": "H",
+      "leave_hours": "H",
+      "reserve_hours": "H",
+      "planned": "H",
+      "actual": "H?",
+      "remaining": "H?",
+      "pipeline_hours": "H?",
+      "win_probability": "R?"
+    },
+    "derived": {
+      "available": "H",
+      "unallocated": "N",
+      "planned_util": "R?",
+      "actual_util": "R?",
+      "acceptance_hours": "H?",
+      "forecast_load": "H?",
+      "shortage": "H?"
+    },
+    "readers": [
+      "経",
+      "監"
+    ],
+    "owner": "HQ-07"
+  },
+  "18": {
+    "name": "Contract & Support",
+    "keys": {
+      "contract_id": "I",
+      "contract_version": "V",
+      "project_id": "I"
+    },
+    "inputs": {
+      "fee": "M",
+      "billing_terms": "F",
+      "payment_terms": "F",
+      "valid_from": "D",
+      "valid_to": "D?",
+      "renewal": "F",
+      "cancellation": "F",
+      "service_scope": "F",
+      "excluded_work": "F",
+      "revision_limit": "C?",
+      "revision_used": "C",
+      "sla_ref": "F",
+      "meeting_rule": "T",
+      "report_rule": "T",
+      "responsibility": "F",
+      "deliverables": "L",
+      "extra_fee_ref": "F",
+      "contact_ref": "F",
+      "permission_ref": "F",
+      "rights_ref": "F",
+      "change_history": "L",
+      "support_ref": "F",
+      "acceptance_ref": "F"
+    },
+    "derived": {
+      "revisions_left": "J?",
+      "expiry_alert": "B",
+      "scope_state": "K"
+    },
+    "readers": [
+      "経",
+      "案",
+      "財",
+      "監"
+    ],
+    "owner": "HQ-07・PJ-12"
+  },
+  "19": {
+    "name": "Creative Database",
+    "keys": {
+      "asset_id": "I",
+      "asset_version": "V"
+    },
+    "inputs": {
+      "asset_type": "K",
+      "design_id": "I?",
+      "creative_id": "I?",
+      "lp_id": "I?",
+      "industry_id": "I",
+      "business_model_id": "I",
+      "objective": "K",
+      "tags": "L",
+      "section_ids": "L",
+      "file_ref": "F",
+      "source_ref": "F",
+      "material_spec": "F",
+      "rights_ref": "F",
+      "usage": "K",
+      "expires_at": "Z?",
+      "estimated_hours": "H?",
+      "actual_hours": "H?",
+      "performance_ref": "F?",
+      "detail_ref": "F",
+      "change_ref": "F"
+    },
+    "derived": {
+      "reuse_state": "K",
+      "expiry_alert": "B"
+    },
+    "readers": [
+      "制",
+      "案",
+      "監"
+    ],
+    "owner": "HQ-09・制作担当"
+  },
+  "20": {
+    "name": "Knowledge Database",
+    "keys": {
+      "knowledge_id": "I",
+      "knowledge_version": "V"
+    },
+    "inputs": {
+      "visibility": "K",
+      "industry_id": "I",
+      "business_model_id": "I",
+      "channel_id": "I",
+      "price_band": "K",
+      "target": "T",
+      "appeal": "T",
+      "asset_refs": "L",
+      "hypothesis": "T",
+      "action_id": "I?",
+      "comparison": "F",
+      "data_ref": "F",
+      "sample_size": "C?",
+      "period_start": "D",
+      "period_end": "D",
+      "experiment_id": "I?",
+      "result": "K",
+      "replication_conditions": "T",
+      "counterevidence": "T",
+      "confidence": "K",
+      "permission_ref": "F",
+      "anonymization_ref": "F?",
+      "expires_at": "Z",
+      "review_ref": "F"
+    },
+    "derived": {
+      "shareable": "B",
+      "reproducibility": "K"
+    },
+    "readers": [
+      "案",
+      "経",
+      "制",
+      "監"
+    ],
+    "owner": "PJ-14・HQ-09"
+  },
+  "21": {
+    "name": "Audit Log",
+    "keys": {
+      "audit_id": "I"
+    },
+    "inputs": {
+      "run_id": "I",
+      "target_id": "I",
+      "agent_id": "I",
+      "logged_at": "Z",
+      "operation": "K",
+      "old_ref": "F?",
+      "new_ref": "F?",
+      "basis_ref": "F",
+      "check_ref": "F",
+      "audit_result": "K",
+      "approval_state": "K",
+      "decision_by": "I?",
+      "failure": "T?",
+      "remediation": "T?",
+      "prior_hash": "T?",
+      "record_hash": "T",
+      "operation_result": "K?"
+    },
+    "derived": {
+      "integrity_state": "K",
+      "blocking": "B"
+    },
+    "readers": [
+      "監"
+    ],
+    "owner": "HQ-08・PJ-13・制御基盤"
+  },
+  "22": {
+    "name": "Action Management",
+    "keys": {
+      "action_id": "I",
+      "action_version": "V"
+    },
+    "inputs": {
+      "project_id": "I",
+      "plan_id": "I?",
+      "kgi_id": "I",
+      "metric_ids": "L",
+      "ksf": "T",
+      "kai": "T",
+      "cause_hypothesis": "T",
+      "measure": "T",
+      "expected_effect": "M?",
+      "cost": "M?",
+      "hours": "H?",
+      "probability": "R?",
+      "basis_ref": "F",
+      "priority": "K",
+      "assignee": "I",
+      "due_date": "D",
+      "experiment_ref": "F",
+      "budget_id": "I?",
+      "success_rule": "T",
+      "failure_rule": "T",
+      "stop_rule": "T",
+      "approval_state": "K",
+      "result_ref": "F?",
+      "next_step": "T?"
+    },
+    "derived": {
+      "expected_net": "M?",
+      "feasible": "B",
+      "rank": "C?"
+    },
+    "readers": [
+      "案",
+      "経",
+      "監"
+    ],
+    "owner": "HQ-01・07又はPJ-01・12"
+  },
+  "23": {
+    "name": "Sales Dashboard",
+    "keys": {
+      "reporting_month": "D",
+      "channel_id": "I",
+      "cohort_id": "I",
+      "view_type": "K"
+    },
+    "inputs": {
+      "as_of": "Z",
+      "period_basis": "K",
+      "funnel_manifest": "F",
+      "expense_ref": "F",
+      "capacity_ref": "F"
+    },
+    "derived": {
+      "candidates": "C?",
+      "qualified": "C?",
+      "sent": "C?",
+      "delivered_confirmed": "C?",
+      "delivered_estimated": "C?",
+      "delivered_companies": "C?",
+      "replied_companies": "C?",
+      "positive_companies": "C?",
+      "meetings": "C?",
+      "proposals": "C?",
+      "quotes": "C?",
+      "won": "C?",
+      "cac": "M?",
+      "new_mrr": "M?",
+      "receipts": "M?",
+      "gross_profit": "M?",
+      "sales_cost": "M?",
+      "expected_revenue": "M?",
+      "roi": "R?",
+      "late_count": "C?",
+      "bounces": "C?",
+      "stops": "C?",
+      "rates_ref": "F",
+      "avg_reply_hours": "H?",
+      "retention": "R?",
+      "bottleneck": "T?"
+    },
+    "readers": [
+      "営",
+      "経",
+      "財",
+      "監"
+    ],
+    "owner": "HQ-10・05"
+  },
+  "24": {
+    "name": "Lead Database",
+    "keys": {
+      "lead_id": "I"
+    },
+    "inputs": {
+      "company_name": "T",
+      "company_key": "I",
+      "industry_id": "I",
+      "business_type": "K",
+      "location": "T?",
+      "department_ref": "F?",
+      "business_summary": "T",
+      "scale_ref": "F?",
+      "hp_ref": "F?",
+      "lp_ref": "F?",
+      "sns_refs": "L",
+      "ad_refs": "L",
+      "recruiting_ref": "F?",
+      "issue": "T?",
+      "evidence_ref": "F",
+      "public_contact_ref": "F?",
+      "source_ref": "F",
+      "acquired_at": "Z",
+      "public_purpose": "K",
+      "validation_state": "K",
+      "permission_ref": "F?",
+      "prohibition": "K",
+      "score_details": "F",
+      "proposal_ref": "F?",
+      "next_action": "T?",
+      "state": "K"
+    },
+    "derived": {
+      "score": "N?",
+      "score_min": "N?",
+      "score_max": "N?",
+      "confidence": "K",
+      "eligibility": "K",
+      "priority": "K",
+      "duplicate": "B"
+    },
+    "readers": [
+      "営",
+      "監"
+    ],
+    "owner": "HQ-10"
+  },
+  "25": {
+    "name": "Sales Pipeline",
+    "keys": {
+      "opportunity_id": "I"
+    },
+    "inputs": {
+      "lead_id": "I",
+      "stage": "K",
+      "history_ref": "F",
+      "decision_maker_ref": "F?",
+      "budget": "M?",
+      "win_probability": "R?",
+      "probability_basis": "F?",
+      "amount": "M?",
+      "expected_contract_date": "D?",
+      "expected_receipt_date": "D?",
+      "quote_ref": "F?",
+      "terms_ref": "F?",
+      "loss_reason": "T?",
+      "handoff_ref": "F?",
+      "won_ref": "F?"
+    },
+    "derived": {
+      "weighted_amount": "M?",
+      "capacity_state": "K",
+      "handoff_state": "K"
+    },
+    "readers": [
+      "営",
+      "財",
+      "経",
+      "監"
+    ],
+    "owner": "HQ-10・02"
+  },
+  "26": {
+    "name": "Email Delivery Log",
+    "keys": {
+      "message_id": "I",
+      "attempt_no": "V"
+    },
+    "inputs": {
+      "thread_id": "I",
+      "lead_id": "I?",
+      "case_id": "I",
+      "account_id": "I",
+      "sender_ref": "F",
+      "recipient_ref": "F",
+      "cc_bcc_ref": "F?",
+      "template_id": "I?",
+      "template_version": "V?",
+      "content_ref": "F",
+      "attachment_refs": "L",
+      "scheduled_at": "Z?",
+      "sent_at": "Z?",
+      "basis_ref": "F",
+      "approval_id": "I?",
+      "state": "K",
+      "delivery_class": "K",
+      "provider_ref": "F?",
+      "retry_count": "C",
+      "stop_reason": "T?",
+      "idempotency_key": "T",
+      "reply_to_id": "I?"
+    },
+    "derived": {
+      "reconciliation_state": "K",
+      "can_retry": "B"
+    },
+    "readers": [
+      "営",
+      "監"
+    ],
+    "owner": "HQ-10"
+  },
+  "27": {
+    "name": "Inbox & Reply",
+    "keys": {
+      "account_id": "I",
+      "inbound_message_id": "I"
+    },
+    "inputs": {
+      "thread_id": "I",
+      "case_id": "I",
+      "lead_id": "I?",
+      "company_ref": "F?",
+      "person_ref": "F?",
+      "received_at": "Z",
+      "fetch_state": "K",
+      "read_state": "K",
+      "subject_ref": "F",
+      "classification": "K",
+      "reply_required": "B?",
+      "summary": "T",
+      "history_ref": "F",
+      "priority": "K",
+      "due_at": "Z?",
+      "draft_ref": "F?",
+      "assignee": "I",
+      "handling_state": "K",
+      "next_action": "T?",
+      "suspicious": "B",
+      "related_outbound_id": "I?"
+    },
+    "derived": {
+      "has_contact": "B",
+      "replied": "B?",
+      "unanswered_hours": "H?",
+      "overdue": "B?"
+    },
+    "readers": [
+      "営",
+      "監"
+    ],
+    "owner": "HQ-10"
+  },
+  "28": {
+    "name": "Email Template DB",
+    "keys": {
+      "template_id": "I",
+      "template_version": "V"
+    },
+    "inputs": {
+      "industry_id": "I",
+      "business_type": "K",
+      "service": "T",
+      "subject": "T",
+      "body_ref": "F",
+      "appeal": "T",
+      "cta": "T",
+      "use_conditions": "F",
+      "approval_state": "K",
+      "valid_from": "D",
+      "valid_to": "D?",
+      "result_ref": "F?",
+      "loss_reasons": "L"
+    },
+    "derived": {
+      "sample_size": "C?",
+      "delivered": "C?",
+      "positive": "C?",
+      "meetings": "C?",
+      "wins": "C?",
+      "acquired_revenue": "M?",
+      "reproducibility": "K"
+    },
+    "readers": [
+      "営",
+      "監"
+    ],
+    "owner": "HQ-10・09"
+  },
+  "29": {
+    "name": "Sales Experiment",
+    "keys": {
+      "experiment_id": "I",
+      "arm_id": "I",
+      "cohort_id": "I"
+    },
+    "inputs": {
+      "segment": "F",
+      "template_id": "I",
+      "template_version": "V",
+      "hypothesis": "T",
+      "comparison": "F",
+      "allocation_ref": "F",
+      "period_start": "D",
+      "period_end": "D",
+      "primary_metric": "I",
+      "sample_size": "C?",
+      "delivered": "C?",
+      "replies": "C?",
+      "positive": "C?",
+      "meetings": "C?",
+      "wins": "C?",
+      "protocol_ref": "F"
+    },
+    "derived": {
+      "rate": "R?",
+      "interval_ref": "F?",
+      "reliability": "K",
+      "decision": "K"
+    },
+    "readers": [
+      "営",
+      "経",
+      "監"
+    ],
+    "owner": "HQ-05"
+  },
+  "30": {
+    "name": "Suppression List",
+    "keys": {
+      "suppression_id": "I",
+      "suppression_version": "V"
+    },
+    "inputs": {
+      "identifier_token": "I",
+      "normalization_version": "V",
+      "scope": "K",
+      "scope_ref": "F",
+      "reason": "K",
+      "registered_at": "Z",
+      "evidence_ref": "F",
+      "release_allowed": "B",
+      "release_evidence": "F?",
+      "released_at": "Z?",
+      "audit_ref": "F"
+    },
+    "derived": {
+      "active": "B",
+      "cancelled_pending": "C"
+    },
+    "readers": [
+      "営",
+      "監"
+    ],
+    "owner": "HQ-10・08"
+  }
+}
