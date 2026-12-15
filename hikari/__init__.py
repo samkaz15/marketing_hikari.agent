@@ -1,1 +1,1 @@
-"""Hikari Phase 02. Local core for synthetic records. No external adapters."""
+"""Hikari. Local analytics and controlled operations for marketing projects."""

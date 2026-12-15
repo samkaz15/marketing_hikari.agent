@@ -122,6 +122,8 @@ class Simulator:
         return len(history), stopped
 
     def _generation(self, intent):
+        require(not self.db.execute("SELECT 1 FROM closed_projects WHERE project=?",
+                                    (intent.scope.project,)).fetchone(), "project_closed")
         snapshot = []
         for gate in intent.gates:
             generation, stopped = self._gate(gate)
@@ -166,14 +168,18 @@ class Simulator:
 
     def reserve(self, approval, intent, now, checks):
         with transaction(self.db):
-            self._check(approval, intent, now, checks)
-            require(self._operation(intent.key) is None, "already_reserved")
-            for bucket in intent.buckets:
-                require(self.balance(bucket) >= intent.maximum, "over_limit")
-                self.db.execute("UPDATE limits_ SET held=held+? WHERE bucket=?", (intent.maximum, bucket))
-            self.db.execute("INSERT INTO operations VALUES(?,?,'HELD',?,?,?,NULL,NULL)",
-                            (intent.key, approval, intent.maximum, encode(intent.buckets), encode(intent.gates)))
-            audit(self.db, "HELD", now, intent.key)
+            return self.reserve_locked(approval, intent, now, checks)
+
+    def reserve_locked(self, approval, intent, now, checks):
+        require(self.db.in_transaction, "transaction_required")
+        self._check(approval, intent, now, checks)
+        require(self._operation(intent.key) is None, "already_reserved")
+        for bucket in intent.buckets:
+            require(self.balance(bucket) >= intent.maximum, "over_limit")
+            self.db.execute("UPDATE limits_ SET held=held+? WHERE bucket=?", (intent.maximum, bucket))
+        self.db.execute("INSERT INTO operations VALUES(?,?,'HELD',?,?,?,NULL,NULL)",
+                        (intent.key, approval, intent.maximum, encode(intent.buckets), encode(intent.gates)))
+        audit(self.db, "HELD", now, intent.key)
         return intent.key
 
     def _operation(self, key):

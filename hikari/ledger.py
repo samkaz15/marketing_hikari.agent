@@ -10,6 +10,7 @@ from .metrics import AXES, aggregate, client, company, divide
 from .schema import HQ_ONLY, SHARED_TYPES, TABS, fields, validate
 
 DDL = """
+CREATE TABLE IF NOT EXISTS closed_projects(project TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS projects(
  project TEXT PRIMARY KEY, client TEXT NOT NULL, contract TEXT NOT NULL,
  UNIQUE(client,project));
@@ -109,6 +110,8 @@ class EMS:
             self._project(scope, contract)
 
     def _project(self, scope, contract=None):
+        require(not self.db.execute("SELECT 1 FROM closed_projects WHERE project=?",
+                                    (scope.project,)).fetchone(), "project_closed")
         row = self.db.execute("SELECT contract FROM projects WHERE client=? AND project=?",
                               scope.pair).fetchone()
         require(row and (contract is None or contract == row[0]), "unregistered_parent")
@@ -123,6 +126,8 @@ class EMS:
         self.db.execute("UPDATE grants SET active=0 WHERE grant_hash=?", (_token(grant),))
 
     def _access(self, tab, grant, now, write=False):
+        if grant.scope != HQ:
+            self._project(grant.scope)
         require(tab in TABS, "unknown_tab")
         require(self.db.execute("SELECT 1 FROM grants WHERE grant_hash=? AND active=1",
                                 (_token(grant),)).fetchone()

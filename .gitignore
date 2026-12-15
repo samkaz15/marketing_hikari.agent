@@ -25,6 +25,10 @@ output/
 outputs/
 *.inspect.ndjson
 tmp/
+.chart-data-*/
+node_modules/
+*.ndjson
+*.bak
 
 # Local planning documents and source materials
 /docs/
