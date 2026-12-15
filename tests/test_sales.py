@@ -87,6 +87,17 @@ class SalesTests(unittest.TestCase):
             self.send()
         self.assertFalse(self.sent)
 
+    def test_followup_needs_approved_interval(self):
+        self.queue()
+        self.send()
+        mail=message(request="followup")
+        item=intent_for(mail,2,occurrence=2)
+        approve(self.sim,item,"next")
+        for rule in (None,dict(approval="time-rule",max_occurrences=2,deadline=EXPIRY,gap_hours=24)):
+            with self.assertRaisesRegex(Rejected,"followup_hold"):
+                self.sales.enqueue(item,mail,lead(),"next",NOW,CHECKS,2,followup=rule)
+        self.assertEqual(len(self.sent),1)
+
     def test_lost_response_reconciled_once(self):
         def lost(mail):
             self.deliver(mail)
@@ -183,4 +194,3 @@ class SalesTests(unittest.TestCase):
                          "DRAFT")
         self.assertIsNone(reply_draft(dict(mail,action="HUMAN")))
         self.assertFalse(self.sent)
-

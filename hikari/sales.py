@@ -195,6 +195,10 @@ class Sales:
                 "contact_not_allowed")
         require(not self.db.execute("SELECT 1 FROM suppressed WHERE recipient=?",
                                     (item.resource,)).fetchone(), "suppressed")
+        if self.db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='prospects'").fetchone():
+            bound=self.db.execute("SELECT * FROM prospects WHERE company=? AND recipient=?",
+                                  (mail["company"],item.resource)).fetchone()
+            require(bound and decode(bound["assessment"])==lead,"lead_binding")
         mailbox = self.db.execute("SELECT * FROM mailbox WHERE account=?",(item.account,)).fetchone()
         require(mailbox and not mailbox["error"] and mailbox["last_ok"] and
                 timedelta(0) <= timestamp(now)-timestamp(mailbox["last_ok"]) <= timedelta(minutes=15),
@@ -221,7 +225,9 @@ class Sales:
                     WHERE recipient=? AND parent IS NULL ORDER BY q.rowid""",(item.resource,)).fetchall()
                 require(item.occurrence == len(history)+1, "duplicate_mail")
                 if history:
-                    require(followup and item.occurrence <= followup["max_occurrences"] and
+                    require(followup and followup.get("approval") and
+                            item.occurrence <= followup["max_occurrences"] and
+                            history[-1]["account"] == item.account and
                             history[-1]["thread"] == mail["thread"] and history[-1]["status"]=="SUCCESS"
                             and timestamp(now) <= timestamp(mail["when"]) < timestamp(followup["deadline"])
                             and timestamp(mail["when"])-timestamp(history[-1]["queued"]) >=
@@ -240,7 +246,8 @@ class Sales:
             op = self.sim._operation(item.key)
             require(row and op and op["status"]=="HELD", "not_held")
             self._eligible(item,mail,lead,now,limit)
-            require(timestamp(mail["when"]) <= timestamp(now) and
+            require(timestamp(mail["when"]) <= timestamp(now) and row["day"]==
+                    timestamp(now).astimezone(zone("Asia/Tokyo")).date().isoformat() and
                     timestamp(now)-timestamp(mail["when"]) < timedelta(days=1), "not_due")
             self.sim._check(op["approval"],item,now,checks)
             self.db.execute("UPDATE operations SET status='UNKNOWN' WHERE key=?",(item.key,))
@@ -340,4 +347,3 @@ def reply_draft(inbound, *, approved_faq=None, options=()):
                 "unverified_faq")
         body=approved_faq["answer"]
     return dict(reply_to=inbound["message"],thread=inbound["thread"],body=body,status="DRAFT")
-

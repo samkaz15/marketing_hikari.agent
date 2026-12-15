@@ -160,4 +160,3 @@ class PackageAudit(unittest.TestCase):
         with self.assertRaisesRegex(Rejected,"control_field_changed"):
             execute(msg,access,NOW,data,inference=lambda *_:{"status":"APPROVED"},
                     instructions=dict.fromkeys(AGENTS,"unit-test"))
-

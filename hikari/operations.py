@@ -18,8 +18,9 @@ def fingerprint(db):
 
 def backup(db, target):
     require(db is not target and not db.in_transaction, "invalid_target")
-    require(not target.execute("SELECT 1 FROM audit LIMIT 1").fetchone(),"target_in_use")
-    control=Simulator(db)
+    require(not target.in_transaction and all(not r["count"] for k,r in
+            fingerprint(target)["tables"].items() if not k.startswith("sqlite_")), "target_in_use")
+    health(db)
     db.backup(target)
     return fingerprint(target)
 
@@ -27,6 +28,7 @@ def backup(db, target):
 def isolate(restored, expected, now):
     """Compare against an independently retained manifest. Always stop restored work."""
     require(fingerprint(restored)==expected,"restore_drift")
+    health(restored)
     sim=Simulator(restored)
     with transaction(restored):
         held=restored.execute("SELECT * FROM operations WHERE status='HELD'").fetchall()
@@ -168,4 +170,3 @@ def health_locked(db, control):
     if db.execute("SELECT 1 FROM operations WHERE status IN ('UNKNOWN','HELD')").fetchone():
         return "REVIEW"
     return "READY"
-

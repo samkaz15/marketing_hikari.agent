@@ -153,6 +153,13 @@ class Continuity(unittest.TestCase):
             with self.assertRaisesRegex(Rejected,"restore_drift"):
                 isolate(target,snapshot,NOW)
 
+    def test_backup_refuses_nonempty_target_even_without_audit(self):
+        with closing(open_local()) as target:
+            target.execute("INSERT INTO projects VALUES('existing','buyer','contract')")
+            with self.assertRaisesRegex(Rejected,"target_in_use"):
+                backup(self.db,target)
+            self.assertEqual(target.execute("SELECT project FROM projects").fetchone()[0],"existing")
+
     def test_calendar_poll_is_bounded_and_once(self):
         clock=Calendar(self.db)
         later="2026-12-02T12:00:00+09:00"
@@ -195,4 +202,3 @@ class Deployment(unittest.TestCase):
         outcomes=cal.run_due(NOW,{"WR":lambda d:{"date":d}})
         self.assertCountEqual([r["status"] for r in outcomes],["DONE","REVIEW"])
         self.assertEqual(cal.run_due(NOW,{}),[])
-
