@@ -34,6 +34,10 @@ python3 -m hikari.pipeline --out outputs/local
 | 締めと報告 | [月次版と顧客別表示](hikari/reports.py)、[統合デモ](hikari/pipeline.py)。月次の同一入力を再利用し、重要な欠落、旧月混入、数値不一致、未承認の訂正を拒否 |
 | 外部連携と復旧 | [接続部](hikari/connectors.py)、[運用](hikari/operations.py)。取得予算、期限、停止、バックアップ照合、隔離復元、有限回の予定処理、検証用の版切替と切戻し |
 
+## ChatGPT広告の調査と企画
+
+[ad_manager](.codex/agents/ad_manager.toml) はこのリポジトリで使うCodexの専門エージェントです。Codexでこのプロジェクトを開き、「ad_manager でChatGPT広告の出稿条件を調べて」と依頼すると、[公開情報をまとめた知見](knowledge/chatgpt-ads.md)を基に調査と企画案の作成を行えます。
+
 ## 編集可能な提案書・週報・月報
 
 [資料生成](presentation/render.mjs)は追加のNode.js環境で動きます。検証にはNode.js 24と `@oai/artifact-tool` が利用できる環境を使用しました。Pythonのテストと月報には不要です。利用できる環境で次を実行すると、案件別にPowerPointと各ページのプレビューを生成できます。
