@@ -38,6 +38,10 @@ python3 -m hikari.pipeline --out outputs/local
 
 [ad_manager](.codex/agents/ad_manager.toml) はこのリポジトリで使うCodexの専門エージェントです。Codexでこのプロジェクトを開き、「ad_manager でChatGPT広告の出稿条件を調べて」と依頼すると、[公開情報をまとめた知見](knowledge/chatgpt-ads.md)を基に調査と企画案の作成を行えます。
 
+## AI検索とアクセシビリティのWeb制作基準
+
+[Web制作基準](knowledge/agent-ready-web.md)を、制作・LP・比較ページ・公開前監査の受入条件として使います。[web_ai_accessibility](.codex/agents/web_ai_accessibility.toml)はこの基準を使うCodexの専門エージェントです。たとえば「web_ai_accessibility でこのLPを監査して」と依頼できます。自然検索への到達性と、引用・推薦・成約の結果は分けて評価します。
+
 ## 編集可能な提案書・週報・月報
 
 [資料生成](presentation/render.mjs)は追加のNode.js環境で動きます。検証にはNode.js 24と `@oai/artifact-tool` が利用できる環境を使用しました。Pythonのテストと月報には不要です。利用できる環境で次を実行すると、案件別にPowerPointと各ページのプレビューを生成できます。
