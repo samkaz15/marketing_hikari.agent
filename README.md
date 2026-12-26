@@ -42,6 +42,16 @@ python3 -m hikari.pipeline --out outputs/local
 
 [Web制作基準](knowledge/agent-ready-web.md)を、制作・LP・比較ページ・公開前監査の受入条件として使います。[web_ai_accessibility](.codex/agents/web_ai_accessibility.toml)はこの基準を使うCodexの専門エージェントです。たとえば「web_ai_accessibility でこのLPを監査して」と依頼できます。自然検索への到達性と、引用・推薦・成約の結果は分けて評価します。
 
+## Search Console SEO 専任エージェント
+
+[SEO運用基準](knowledge/seo-search-console.md) に従う専門エージェントです。Codex では [seo_search_console](.codex/agents/seo_search_console.toml)、Claude Code では [seo-search-console](.claude/agents/seo-search-console.md) を使えます。共通ルールを一箇所で管理します。これはプロジェクト内の専門エージェント定義であり、24役のPython実行エンジンに新しい役割・外部接続を追加するものではありません。
+
+使い方: 対象サイトの Search Console の過去28日間のWeb検索データ（クエリ別、ページ別、可能であればクエリ×ページ別）と実質更新履歴、対象サイトURL・成果の定義を用意し、次のように依頼します。
+
+> seo_search_console で添付のSearch Consoleデータを分析し、最優先1キーワードのページ改善案と月曜の週次改善を出して。実データにない数値は補わず、不明なことを明記して。
+
+Claude Code ではエージェント名 seo-search-console を指定します。実行環境や接続、検索結果の取得可否により、一部の調査は未検証になります。公開や有料APIの新規接続・自動スケジュール登録は行いません。実データは公開リポジトリに保存しないでください。
+
 ## 編集可能な提案書・週報・月報
 
 [資料生成](presentation/render.mjs)は追加のNode.js環境で動きます。検証にはNode.js 24と `@oai/artifact-tool` が利用できる環境を使用しました。Pythonのテストと月報には不要です。利用できる環境で次を実行すると、案件別にPowerPointと各ページのプレビューを生成できます。
